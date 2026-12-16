@@ -71,21 +71,94 @@ const LR1 = `Six friends — A, B, C, D, E and F — sit in seats 1 to 6 (left t
 5. F sits somewhere to the left of B.
 6. C sits somewhere to the left of E.`;
 
+const RC2 = `For most of the twentieth century, city planners treated trees as decoration — pleasant, but optional, the first item cut when budgets tightened. That view is collapsing under the weight of heat. A street lined with mature canopy can be several degrees cooler at pavement level than a bare one a few blocks away, and the difference is not cosmetic. Heat is now the deadliest weather hazard in many cities, and its toll falls hardest on the elderly, on outdoor workers, and on neighbourhoods that were built cheaply and planted sparsely.
+
+The difficulty is that shade is slow. A sapling planted today offers little relief for fifteen years, while a mature tree felled for a road widening vanishes in an afternoon. Municipal accounting rewards the felling: the cost of losing the tree appears nowhere on the project's balance sheet, while the cost of keeping it — a redesign, a delay — appears immediately. Planners who want shade must therefore argue for a benefit that is diffuse, delayed and hard to attribute against costs that are concentrated, immediate and easy to see.
+
+Some cities have responded by putting a price on canopy, requiring developers to compensate for trees they remove according to the tree's size rather than counting each as one. Others map surface temperatures and direct new planting to the hottest blocks rather than to the most visible avenues. Neither approach is glamorous. Both rest on the same insight: that a tree is less an ornament than a piece of infrastructure, and infrastructure is valued by what happens when it is missing.`;
+
+const RC3 = `Science advertises itself as a method for learning from failure, yet its institutions are strangely reluctant to record failure. Journals prefer results that show an effect; an experiment that finds nothing is harder to publish, slower to be cited, and less useful on a CV. The predictable consequence is that many null results end up in what researchers call the file drawer — completed, never shared.
+
+The cost of this silence is not merely that wasted effort goes unrecognised. Because the published record over-represents positive findings, it misleads the people who rely on it. If twenty laboratories test the same hypothesis and one obtains a striking result by chance, the one success is printed and the nineteen failures are not. Readers see a clean finding where the full picture showed noise. Later attempts to replicate it fail, and the discipline spends years and money discovering what the drawers already knew.
+
+Proposed remedies tend to focus on incentives. Registered reports, in which a journal agrees to publish a study on the strength of its design before the data are collected, remove the reward for a dramatic outcome. Dedicated outlets for null results lower the cost of sharing them. Yet incentives explain only part of the problem. Researchers also hesitate because a null result feels like a personal failing, an admission that one's idea was wrong. Until a well-designed experiment that finds nothing is regarded as a contribution rather than a confession, structural reforms will work against the grain of how scientists see themselves.`;
+
+const RC4 = `It is a commonplace that something is always lost in translation. The phrase is usually offered as a lament, as though the translator's task were to carry water in cupped hands across a room and the only question were how much would spill. But the image misdescribes the work. A translator does not move a fixed quantity of meaning from one container to another; she rebuilds, in a second language, a set of effects — rhythm, ambiguity, register, the small shock of an unexpected word — using materials that the original author never had.
+
+Seen this way, loss is only half of the ledger. Every language forces choices that another leaves open. A language that marks formality in its pronouns obliges the translator to decide how intimate two characters are, a decision the original may have left deliberately unsettled. Conversely, the second language may offer resources the first lacked: a pun that lands, an idiom that compresses a paragraph into a phrase. Good translators are not those who spill least, but those who notice where the new language can carry what the old one could not, and spend that advantage where it matters.
+
+None of this licenses the translator to improve on the author at will. The obligation remains to the original's effects, not to the translator's taste. But fidelity understood as word-for-word correspondence is a kind of false modesty. It protects the translator from the charge of interference at the price of producing a text that no reader of the second language would ever have written or chosen to read.`;
+
+const DI2 = `A survey of 120 students in a class found:
+• 70 play cricket, 50 play football, 40 play hockey
+• 20 play both cricket and football
+• 15 play both football and hockey
+• 18 play both cricket and hockey
+• 8 play all three games`;
+
+const LR2 = `Five friends — P, Q, R, S and T — each bought a phone at a different price (₹10,000, ₹15,000, ₹20,000, ₹25,000 or ₹30,000), and each lives in a different city (Delhi, Mumbai, Pune, Jaipur or Kolkata).
+1. The person from Delhi paid the most.
+2. Q paid less than everyone else.
+3. The person from Kolkata paid ₹5,000 more than the person from Jaipur.
+4. T paid more than P, but T is not from Delhi.
+5. P is from neither Jaipur nor Kolkata, and P paid more than S.
+6. The person from Mumbai paid more than the person from Pune.`;
+
+const DI3 = `Monthly revenue and cost of a café (₹ lakh). Profit = Revenue − Cost.
+
+Month   Revenue   Cost
+Jan        12       9
+Feb        15      11
+Mar        18      12
+Apr        16      13`;
+
 const BANK = {
 VARC: [
  {ctx:RC1,q:"Which of the following best captures the central argument of the passage?",o:["Metrics should be abandoned because they are always gamed.","Indicators lose their value when they are used as targets for reward, but remain useful as prompts for inquiry.","Adding more metrics is the most reliable way to prevent gaming.","Goodhart's law is mainly about dishonest employees."],a:1,e:"The last paragraph states the thesis: numbers work as instruments of inquiry, not control. Option 1 is too extreme (the author says measurement is not futile); 3 is rejected in para 3; 4 contradicts 'None of this requires bad faith'."},
  {ctx:RC1,q:"The author mentions a hospital reclassifying patients primarily to illustrate that:",o:["hospitals are more prone to fraud than schools","indicators can be moved without improving the underlying reality","waiting times are an unreliable measure of health","reclassification is always done in bad faith"],a:1,e:"It is an example of a 'cheaper way of moving the indicator than improving the underlying reality'. Option 4 is directly contradicted."},
  {ctx:RC1,q:"According to the passage, why does adding more metrics help 'only briefly'?",o:["Because organisations cannot afford to collect many numbers","Because each new target creates new pressure points and shifts effort toward managing reports","Because ten numbers are easier to game than one","Because metrics are correlated with each other"],a:1,e:"Para 3: every additional target creates new pressure points, and energy shifts to managing the representation."},
  {ctx:RC1,q:"The author would most likely agree with which statement?",o:["A readmission figure used only to start an investigation is less likely to be distorted than one tied to bonuses.","Precise-looking numbers are always accurate.","Local adjustments to metrics are usually malicious.","Organisations that produce many reports notice more."],a:0,e:"Directly follows from the final paragraph's contrast between a figure that prompts a question and one that settles a bonus."},
+ {ctx:RC2,q:"The primary purpose of the passage is to:",o:["argue that urban trees should be valued as infrastructure because their cooling benefits are real but missed by conventional accounting","show that tree-lined avenues make cities more attractive to visitors","claim that heat is the only weather hazard that matters to cities","recommend that cities stop all road-widening projects"],a:0,e:"The passage moves from trees-as-decoration to trees-as-infrastructure, explaining why accounting undervalues them. The other options are too narrow, too extreme, or never argued."},
+ {ctx:RC2,q:"By saying that 'shade is slow', the author means that:",o:["trees grow faster in shaded streets","a newly planted tree takes many years to give meaningful cooling, while a mature one can be lost at once","shaded streets cool down only slowly in the evening","planners are slow to approve tree planting"],a:1,e:"The next sentence explains it: a sapling gives little relief for fifteen years, while a felled tree vanishes in an afternoon."},
+ {ctx:RC2,q:"According to the passage, municipal accounting tends to favour felling trees because:",o:["trees are expensive to water and maintain","the cost of keeping a tree shows up immediately, while the cost of losing it is not recorded","developers pay compensation for every tree they remove","residents usually ask for trees to be removed"],a:1,e:"Para 2: the loss 'appears nowhere on the project's balance sheet', while a redesign or delay 'appears immediately'."},
+ {ctx:RC2,q:"Which of the following, if true, would most strengthen the author's argument?",o:["Tourists say they prefer photographing tree-lined avenues.","Saplings cost far less to plant than mature trees cost to maintain.","Heat-related hospital admissions fell most in neighbourhoods where tree canopy was increased.","Some tree species shed their leaves in winter."],a:2,e:"The argument is that trees work like infrastructure by reducing harm from heat. Evidence that more canopy cut heat-related illness supports it directly; the others are irrelevant or about appearance."},
+ {ctx:RC3,q:"Which of the following best summarises the passage?",o:["Most scientific findings are false and should be ignored.","Bias against publishing null results distorts the scientific record, and fixing it needs both incentive reforms and a change in how researchers view such results.","Registered reports have fully solved the problem of publication bias.","Researchers hide null results mainly to protect their careers from rivals."],a:1,e:"The passage covers the problem (file drawer), its cost (a misleading record), and two kinds of remedy: incentives and attitudes. Option 1 is extreme; 3 contradicts the last paragraph; 4 is too narrow."},
+ {ctx:RC3,q:"The example of 'twenty laboratories' is used to illustrate:",o:["that most experiments are poorly designed","how selective publication can make a chance result look reliable","that replication is usually successful","why laboratories should share equipment"],a:1,e:"One chance success is printed and nineteen failures are not, so readers 'see a clean finding where the full picture showed noise'."},
+ {ctx:RC3,q:"According to the passage, registered reports help because they:",o:["pay researchers for every null result","commit a journal to publishing a study based on its design, before the results are known","allow researchers to change their hypotheses after seeing the data","replace peer review with public voting"],a:1,e:"Para 3 defines them: acceptance on the strength of design before data collection, which removes the reward for a dramatic outcome."},
+ {ctx:RC3,q:"The author's attitude toward structural reforms such as registered reports is best described as:",o:["dismissive — they do not address the problem at all","enthusiastic — they are a complete solution","supportive but doubtful that they are enough on their own","neutral — the author does not evaluate them"],a:2,e:"The author describes how they help, then says 'incentives explain only part of the problem' and that reforms will 'work against the grain' unless attitudes change."},
+ {ctx:RC4,q:"The author objects to the 'cupped hands' image of translation mainly because it:",o:["exaggerates how much meaning is lost","treats meaning as a fixed quantity carried between containers, when translation actually rebuilds effects in a new language","ignores the role of the original author","suggests that translators work too slowly"],a:1,e:"Para 1: 'A translator does not move a fixed quantity of meaning... she rebuilds... a set of effects'."},
+ {ctx:RC4,q:"The example of languages that mark formality in pronouns is used to show that:",o:["some languages are more polite than others","a target language can force decisions that the original deliberately left open","translators should avoid languages with formal pronouns","word-for-word translation is always possible"],a:1,e:"It illustrates 'Every language forces choices that another leaves open' — the translator must decide how intimate two characters are."},
+ {ctx:RC4,q:"The author calls word-for-word fidelity 'a kind of false modesty' because it:",o:["looks humble but actually shields the translator from criticism while producing a text no reader would choose","shows too much respect for the original author","is the most honest way to translate","requires the translator to be an expert in both languages"],a:0,e:"The final sentence: it 'protects the translator from the charge of interference at the price of producing a text' no reader would write or choose."},
+ {ctx:RC4,q:"The author would most likely agree that a translator:",o:["should freely improve on the original wherever their own taste suggests","should never use idioms that do not exist in the original language","may use resources unique to the new language, as long as the aim is to reproduce the original's effects","cannot translate humour at all"],a:2,e:"Para 2 praises spending the new language's advantages; para 3 limits this: 'The obligation remains to the original's effects, not to the translator's taste.'"},
  {type:"tita",ctx:`1. Yet the same tool that lets a manager see everything can also blind her to what cannot be counted.
 2. Dashboards promised managers a clear view of their organisations.
 3. Over time, teams learn to tend the numbers rather than the work the numbers were meant to reflect.
 4. Every sale, ticket and delay could now be tracked in real time.`,q:"Para-jumble: arrange the four sentences into a coherent paragraph. Enter the sequence of numbers (e.g. 1234).",a:"2413",e:"2 introduces dashboards; 4 elaborates the promise; 1 turns with 'Yet'; 3 gives the long-run consequence ('Over time')."},
+ {type:"tita",ctx:`1. Timetables became nearly impossible to print, since each station's clocks disagreed with the next.
+2. Standardised time zones, adopted first by the railway companies, solved the problem and were later written into law.
+3. Railways in the nineteenth century faced a curious problem: every town kept its own local time.
+4. A train could leave one town at noon and arrive in another where, by local reckoning, it was earlier than when it set out.`,q:"Para-jumble: arrange the four sentences into a coherent paragraph. Enter the sequence of numbers.",a:"3412",e:"3 states the problem; 4 gives a vivid instance; 1 shows the practical consequence; 2 gives the resolution."},
+ {type:"tita",ctx:`1. This is why a well-run kitchen can feel calm even at its busiest hour.
+2. Chefs call it mise en place: everything in its place before service begins.
+3. Onions are diced, sauces reduced, and tools laid out in the order they will be used.
+4. The real work, in other words, happens before the first order arrives.`,q:"Para-jumble: arrange the four sentences into a coherent paragraph. Enter the sequence of numbers.",a:"2341",e:"2 introduces the idea; 3 gives examples; 4 restates it ('in other words'); 1 draws the conclusion ('This is why')."},
  {type:"tita",ctx:`1. Honeybees communicate the location of food through a 'waggle dance'.
 2. The angle of the dance relative to the vertical indicates direction relative to the sun.
 3. The duration of the waggle run conveys the distance to the source.
 4. Bumblebees, by contrast, are larger and can fly in colder weather.
-5. Other foragers decode these cues and fly directly to the flowers.`,q:"Odd sentence out: four sentences form a coherent paragraph. Enter the number of the sentence that does not fit.",a:"4",e:"The paragraph is about how the waggle dance encodes location. Sentence 4 shifts to bumblebee physiology."}
+5. Other foragers decode these cues and fly directly to the flowers.`,q:"Odd sentence out: four sentences form a coherent paragraph. Enter the number of the sentence that does not fit.",a:"4",e:"The paragraph is about how the waggle dance encodes location. Sentence 4 shifts to bumblebee physiology."},
+ {type:"tita",ctx:`1. Coral reefs occupy a tiny fraction of the ocean floor.
+2. Pearl diving was once a major industry in the Persian Gulf.
+3. Yet reefs shelter roughly a quarter of all known marine species.
+4. Their complex structures provide food, nurseries and hiding places.
+5. When reefs bleach and die, much of this biodiversity goes with them.`,q:"Odd sentence out: four sentences form a coherent paragraph. Enter the number of the sentence that does not fit.",a:"2",e:"The paragraph is about reefs and the biodiversity they support. Sentence 2 on pearl diving breaks the chain from 1 to 3 ('Yet reefs...')."},
+ {type:"tita",ctx:`1. Compound interest means that returns go on to earn returns of their own.
+2. Over long periods, this makes the starting date of an investment unusually important.
+3. Someone who starts saving at 25 can end up with more than someone who saves twice as much from 35.
+4. Time in the market, as the saying goes, matters more than the size of each contribution.
+5. Gold has long been bought as jewellery in many Indian households.`,q:"Odd sentence out: four sentences form a coherent paragraph. Enter the number of the sentence that does not fit.",a:"5",e:"Sentences 1–4 explain why starting early matters under compounding. Sentence 5 about gold jewellery is unrelated."},
+ {ctx:`Many organisations respond to a crisis by adding rules. Each new rule addresses a real failure, so it is hard to argue against any single one. But rules accumulate faster than they are removed, and after a decade employees spend more time proving compliance than doing their jobs. The original failures become rarer; new ones, caused by the rules themselves, quietly take their place.`,q:"Choose the option that best captures the essence of the paragraph.",o:["Rules added after crises tend to pile up and can end up causing new problems, even though each one seems justified.","Organisations should never respond to a crisis with new rules.","Employees dislike compliance work and avoid it whenever they can.","Crises are caused mainly by a lack of rules."],a:0,e:"It keeps both halves: each rule seems justified, but accumulation creates new failures. Option 2 is too extreme; 3 and 4 miss the point."},
+ {ctx:`Cheap solar panels have not, by themselves, decarbonised electricity grids. The sun shines at predictable hours, but demand peaks in the evening, and a grid that cannot store or shift power must still rely on other sources after sunset. The binding constraint has moved from generating clean power to timing it.`,q:"Choose the option that best captures the essence of the paragraph.",o:["Solar power is still too expensive to replace fossil fuels.","As solar generation becomes cheap, the main challenge shifts to matching its supply with the times power is needed.","Electricity demand is highest in the middle of the day.","Grids should stop investing in solar panels."],a:1,e:"The last sentence states the point: the constraint has moved from generating to timing. Option 1 contradicts 'cheap'; 3 contradicts the evening peak; 4 is never said."}
 ],
 DILR: [
  {ctx:DI1,q:"Which product had the highest percentage growth in units from Q1 to Q3?",o:["W","X","Y","Z"],a:3,e:"W: +50%, X: −20%, Y: +50%, Z: 60→105 = +75%."},
@@ -95,7 +168,21 @@ DILR: [
  {ctx:LR1,q:"Who sits in seat 4?",o:["A","B","C","F"],a:3,e:"Final order: C E A F B D. Clue 6 + clue 3 put C at 1 and F at 4; E-A take 2-3; B (not at an end, right of F, not next to E) takes 5; D takes 6."},
  {type:"tita",ctx:LR1,q:"How many people sit between E and D?",a:"3",e:"E is in seat 2, D in seat 6: A, F, B sit between them."},
  {ctx:LR1,q:"Who sits immediately to the left of B?",o:["A","E","F","D"],a:2,e:"Order C E A F B D — F is in seat 4, B in seat 5."},
- {ctx:LR1,q:"Which two people sit at the ends of the row?",o:["C and D","A and D","C and B","E and D"],a:0,e:"Seat 1 is C, seat 6 is D."}
+ {ctx:LR1,q:"Which two people sit at the ends of the row?",o:["C and D","A and D","C and B","E and D"],a:0,e:"Seat 1 is C, seat 6 is D."},
+ {type:"tita",ctx:DI2,q:"How many students play none of the three games?",a:"5",e:"At least one game = 70 + 50 + 40 − 20 − 15 − 18 + 8 = 115. None = 120 − 115 = 5."},
+ {type:"tita",ctx:DI2,q:"How many students play only cricket?",a:"40",e:"70 − 20 − 18 + 8 = 40 (add back the 8 removed twice)."},
+ {ctx:DI2,q:"How many students play exactly two of the three games?",o:["29","45","37","53"],a:0,e:"(20 − 8) + (15 − 8) + (18 − 8) = 12 + 7 + 10 = 29."},
+ {ctx:DI2,q:"How many students play exactly one game?",o:["70","78","85","93"],a:1,e:"Only cricket 40, only football 50 − 20 − 15 + 8 = 23, only hockey 40 − 15 − 18 + 8 = 15. Total 78. Check: 78 + 29 + 8 = 115."},
+ {type:"tita",ctx:DI2,q:"How many students play football but not cricket?",a:"30",e:"50 − 20 = 30."},
+ {ctx:LR2,q:"Who is from Mumbai?",o:["P","R","S","T"],a:3,e:"Q = ₹10k. P > S and T > P, so S < P < T, leaving R the top. Delhi paid most, so R is from Delhi at ₹30k. Kolkata = Jaipur + 5k, and P is neither, so Jaipur–Kolkata are Q (10k) and S (15k). That gives P ₹20k and T ₹25k; Mumbai > Pune makes T Mumbai and P Pune."},
+ {type:"tita",ctx:LR2,q:"How much did P pay, in thousand rupees?",a:"20",e:"Final arrangement: Q 10 Jaipur, S 15 Kolkata, P 20 Pune, T 25 Mumbai, R 30 Delhi."},
+ {ctx:LR2,q:"Which city is S from?",o:["Jaipur","Kolkata","Pune","Mumbai"],a:1,e:"Kolkata must pay ₹5k more than Jaipur; with Q at 10k (Jaipur), S at 15k is Kolkata."},
+ {type:"tita",ctx:LR2,q:"How much more, in thousand rupees, did the person from Delhi pay than the person from Jaipur?",a:"20",e:"Delhi (R) paid 30, Jaipur (Q) paid 10. Difference 20."},
+ {type:"tita",ctx:LR2,q:"What is the total amount paid by P and S together, in thousand rupees?",a:"35",e:"P 20 + S 15 = 35."},
+ {ctx:DI3,q:"In which month was the profit margin (profit as a share of revenue) the highest?",o:["Jan","Feb","Mar","Apr"],a:2,e:"Jan 3/12 = 25%, Feb 4/15 ≈ 26.7%, Mar 6/18 ≈ 33.3%, Apr 3/16 ≈ 18.8%."},
+ {type:"tita",ctx:DI3,q:"What was the total profit from January to April, in ₹ lakh?",a:"16",e:"3 + 4 + 6 + 3 = 16."},
+ {ctx:DI3,q:"By what percentage did cost rise from January to April?",o:["33.3%","40.0%","44.4%","30.8%"],a:2,e:"(13 − 9) / 9 = 4/9 ≈ 44.4%."},
+ {type:"tita",ctx:DI3,q:"In how many months (Feb to Apr) was the profit higher than in the previous month?",a:"2",e:"Feb 4 > 3 and Mar 6 > 4. Apr 3 < 6."}
 ],
 QA: [
  {q:"A shopkeeper marks an article 40% above cost and then gives two successive discounts of 10% each. What is his profit percentage?",o:["13.4%","20%","18%","12.6%"],a:0,e:"1.40 × 0.9 × 0.9 = 1.134 → 13.4% profit."},
@@ -109,7 +196,17 @@ QA: [
  {q:"The HCF of two numbers is 12 and their LCM is 360. If one number is 72, the other is:",o:["48","60","90","120"],a:1,e:"Product = HCF × LCM = 4320; 4320 / 72 = 60."},
  {type:"tita",q:"Find the remainder when 2¹⁰⁰ is divided by 7.",a:"2",e:"2³ = 8 ≡ 1 (mod 7). 2¹⁰⁰ = (2³)³³ · 2 ≡ 2."},
  {type:"tita",q:"The roots of x² − 7x + k = 0 differ by 3. Find k.",a:"10",e:"Roots sum to 7 and differ by 3 → 5 and 2. k = product = 10."},
- {q:"On ₹10,000 at 10% per annum for 2 years, the difference between compound interest (compounded annually) and simple interest is:",o:["₹50","₹100","₹110","₹200"],a:1,e:"Difference = P(r/100)² = 10000 × 0.01 = ₹100."}
+ {q:"On ₹10,000 at 10% per annum for 2 years, the difference between compound interest (compounded annually) and simple interest is:",o:["₹50","₹100","₹110","₹200"],a:1,e:"Difference = P(r/100)² = 10000 × 0.01 = ₹100."},
+ {type:"tita",q:"The average of five consecutive odd numbers is 27. What is the largest of them?",a:"31",e:"They are 23, 25, 27, 29, 31."},
+ {type:"tita",q:"A 40-litre mixture has milk and water in the ratio 3 : 1. How many litres of water must be added to make the ratio 3 : 2?",a:"10",e:"Milk 30 L, water 10 L. For 3 : 2, water must be 20 L, so add 10 L."},
+ {q:"A and B together finish a job in 12 days. A alone takes 20 days. How many days does B alone take?",o:["24","30","36","40"],a:1,e:"B's rate = 1/12 − 1/20 = 2/60 = 1/30, so 30 days."},
+ {type:"tita",q:"A boat's speed in still water is 15 km/h and the stream flows at 3 km/h. How many hours does it take to go 36 km downstream and come back?",a:"5",e:"Downstream 36/18 = 2 h, upstream 36/12 = 3 h. Total 5 h."},
+ {q:"A right-angled triangle has legs 9 cm and 12 cm. What is the radius of its inscribed circle?",o:["2 cm","3 cm","4 cm","6 cm"],a:1,e:"Hypotenuse 15. For a right triangle, r = (a + b − c)/2 = (9 + 12 − 15)/2 = 3."},
+ {type:"tita",q:"How many positive divisors does 360 have?",a:"24",e:"360 = 2³ × 3² × 5. Divisors = (3+1)(2+1)(1+1) = 24."},
+ {q:"Two fair dice are thrown. What is the probability that the sum is 8?",o:["1/6","5/36","1/9","7/36"],a:1,e:"(2,6), (3,5), (4,4), (5,3), (6,2): 5 outcomes out of 36."},
+ {q:"The price of sugar rises by 25%. By what percentage must a family cut its consumption to keep spending the same?",o:["15%","20%","22.5%","25%"],a:1,e:"New consumption = 1/1.25 = 0.8 of the old, so a 20% cut."},
+ {type:"tita",q:"How many odd positive integers n satisfy n² < 200?",a:"7",e:"n ≤ 14 since 14² = 196. Odd values: 1, 3, 5, 7, 9, 11, 13 → 7."},
+ {q:"What is the distance between the points (2, −1) and (−4, 7)?",o:["8","10","12","14"],a:1,e:"√((2 − (−4))² + (−1 − 7)²) = √(36 + 64) = √100 = 10."}
 ]};
 const MINS = 40;
 
