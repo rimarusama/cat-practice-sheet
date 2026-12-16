@@ -45,6 +45,7 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{padding:6px;bord
 <div class="sub">Original CAT-pattern questions · VARC · DILR · QA · +3 / −1 for MCQs, no negative for TITA</div>
 </header>
 <main id="app"></main>
+<script src="bank.js"></script>
 <script>
 // ---------- Question bank (original, CAT-pattern). Add more by appending objects. ----------
 const RC1 = `Goodhart's law is usually quoted as a warning: when a measure becomes a target, it ceases to be a good measure. The idea sounds like a complaint about cheating, but its deeper point concerns information. A number is useful because it is correlated with something we care about and cannot observe directly — learning, health, productivity. That correlation survives only as long as nobody is trying to move the number for its own sake.
@@ -209,31 +210,81 @@ QA: [
  {q:"What is the distance between the points (2, −1) and (−4, 7)?",o:["8","10","12","14"],a:1,e:"√((2 − (−4))² + (−1 − 7)²) = √(36 + 64) = √100 = 10."}
 ]};
 const MINS = 40;
+// Paper shape per section, as in CAT: VARC = 16 RC (4 passages) + 8 VA; DILR = 22 from sets; QA = 22 singles.
+const SHAPE = { VARC: { grp: 16, one: 8 }, DILR: { grp: 22, one: 0 }, QA: { grp: 0, one: 22 } };
+const LEVELS = { all: 'All levels', e: 'Easy', m: 'Medium', h: 'Hard' };
+
+// Difficulty of the hand-written questions (generated ones carry their own `d`).
+const RCD = new Map([[RC1, 'm'], [RC2, 'e'], [RC3, 'm'], [RC4, 'h'], [DI1, 'e'], [LR1, 'm'], [DI2, 'm'], [LR2, 'h'], [DI3, 'e']]);
+for (const s in BANK) BANK[s].forEach((q, k) => {
+  q.d = q.d || RCD.get(q.ctx) || (s === 'VARC' ? (/Para-jumble/.test(q.q) ? 'm' : 'e') : [1, 3, 6, 9, 10, 15, 20].includes(k) ? 'm' : 'e');
+});
+// Merge the generated bank (bank.js); the site still works on the hand-written questions if it fails to load.
+if (typeof GEN !== 'undefined') {
+  const have = new Set(BANK.QA.map(q => q.q));
+  BANK.QA.push(...GEN.QA.filter(q => !have.has(q.q)));
+  for (const set of GEN.DILR) BANK.DILR.push(...set.qs.map(q => ({ ...q, ctx: set.ctx, d: set.d })));
+}
+const hash = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) >>> 0; return h.toString(36); };
+for (const s in BANK) BANK[s].forEach(q => q.id = hash((q.ctx || '') + q.q));
+
+// A unit is one RC passage / DILR set (questions sharing a context) or a single question.
+const UNITS = {};
+for (const s in BANK) {
+  UNITS[s] = [];
+  for (const q of BANK[s]) {
+    const last = UNITS[s][UNITS[s].length - 1];
+    if (q.ctx && last && last.ctx === q.ctx) last.qs.push(q); else UNITS[s].push({ ctx: q.ctx, d: q.d, qs: [q] });
+  }
+}
 
 // ---------- App ----------
 const app = document.getElementById('app');
 let st = null, tick = null;
 const load = () => { try { return JSON.parse(localStorage.getItem('catHist') || '[]'); } catch { return []; } };
 const save = h => { try { localStorage.setItem('catHist', JSON.stringify(h.slice(-30))); } catch {} };
+const getSeen = () => { try { return JSON.parse(localStorage.getItem('catSeen') || '{}'); } catch { return {}; } };
+const getLvl = () => { try { return localStorage.getItem('catLevel') || 'all'; } catch { return 'all'; } };
+const setLvl = l => { try { localStorage.setItem('catLevel', l); } catch {} home(); };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const norm = s => String(s).trim().replace(/\s+/g,'');
 
+// Builds one sectional paper: chosen level first, then least recently seen, then random.
+function paper(s, lvl) {
+  const seen = getSeen();
+  const key = u => [lvl !== 'all' && u.d !== lvl ? 1 : 0, Math.max(0, ...u.qs.map(q => seen[q.id] || 0)), Math.random()];
+  const sorted = list => list.map(u => [key(u), u]).sort((a, b) => a[0][0] - b[0][0] || a[0][1] - b[0][1] || a[0][2] - b[0][2]).map(x => x[1]);
+  const fill = (list, n) => { const out = []; for (const u of list) { if (out.length >= n) break; out.push(...u.qs.slice(0, n - out.length)); } return out; };
+  const { grp, one } = SHAPE[s];
+  const g = fill(sorted(UNITS[s].filter(u => u.qs.length > 1)), grp);
+  return [...g, ...fill(sorted(UNITS[s].filter(u => u.qs.length === 1)), grp + one - g.length)];
+}
+
 function home() {
   clearInterval(tick); st = null;
-  const h = load();
-  app.innerHTML = `<div class="grid">${Object.keys(BANK).map(s => `
-    <div class="card"><div class="tag">${BANK[s].length} questions · ${MINS} min</div>
-    <h2 style="margin:4px 0 10px">${s}</h2><button class="pri" onclick="start('${s}')">Start ${s}</button></div>`).join('')}
+  const h = load(), lvl = getLvl();
+  const count = (s, d) => BANK[s].filter(q => q.d === d).length;
+  app.innerHTML = `<div class="card"><div class="tag">Difficulty</div><div class="nav" role="radiogroup" aria-label="Difficulty">${
+    Object.entries(LEVELS).map(([k, v]) => `<button role="radio" aria-checked="${k === lvl}" class="${k === lvl ? 'pri' : ''}" style="width:auto;padding:8px 14px" onclick="setLvl('${k}')">${v}</button>`).join('')}</div>
+    <p class="sub" style="margin:0">Each sectional is a fresh CAT-length paper. Questions you haven't seen, or saw longest ago, come first.</p></div>
+  <div class="grid">${Object.keys(BANK).map(s => `
+    <div class="card"><div class="tag">${SHAPE[s].grp + SHAPE[s].one} questions · ${MINS} min</div>
+    <h2 style="margin:4px 0 4px">${s}</h2>
+    <p class="sub" style="margin:0 0 10px">Bank: ${BANK[s].length} · Easy ${count(s, 'e')} · Medium ${count(s, 'm')} · Hard ${count(s, 'h')}</p>
+    <button class="pri" onclick="start('${s}')">Start ${s}</button></div>`).join('')}
   </div>
-  <div class="card"><h3 style="margin-top:0">Your attempts</h3>${h.length ? `<table><tr><th>Date</th><th>Section</th><th>Score</th><th>Correct / Attempted</th></tr>${
-    h.slice().reverse().map(r => `<tr><td>${r.d}</td><td>${r.s}</td><td>${r.sc} / ${r.max}</td><td>${r.c} / ${r.at}</td></tr>`).join('')}</table>` : '<p class="sub">No attempts yet.</p>'}</div>
+  <div class="card"><h3 style="margin-top:0">Your attempts</h3>${h.length ? `<table><tr><th>Date</th><th>Section</th><th>Level</th><th>Score</th><th>Correct / Attempted</th></tr>${
+    h.slice().reverse().map(r => `<tr><td>${esc(r.d)}</td><td>${esc(r.s)}</td><td>${esc(LEVELS[r.l] || 'All levels')}</td><td>${r.sc} / ${r.max}</td><td>${r.c} / ${r.at}</td></tr>`).join('')}</table>` : '<p class="sub">No attempts yet.</p>'}</div>
   <p class="sub">All questions are original practice items written in the CAT pattern, not copies of any coaching institute's or IIM's papers.</p>`;
 }
 
-function start(s) {
-  st = { s, i: 0, ans: {}, end: Date.now() + MINS * 60000, done: false };
+function start(s, same) {
+  const lvl = getLvl(), qs = same || paper(s, lvl);
+  if (!same) { const seen = getSeen(), now = Date.now(); qs.forEach(q => seen[q.id] = now); try { localStorage.setItem('catSeen', JSON.stringify(seen)); } catch {} }
+  st = { s, lvl, qs, i: 0, ans: {}, end: Date.now() + MINS * 60000, done: false };
+  clearInterval(tick);
   tick = setInterval(() => { if (left() <= 0) submit(); else drawTimer(); }, 1000);
-  draw();
+  draw(); scrollTo(0, 0);
 }
 const left = () => Math.max(0, st.end - Date.now());
 function drawTimer() {
@@ -248,7 +299,7 @@ function qHtml(q, k, review) {
   if (q.type === 'tita') {
     const ok = review && norm(a ?? '') === q.a;
     body = review
-      ? `<p>Your answer: <b style="color:var(--${a == null || a === '' ? 'mut' : ok ? 'ok' : 'bad'})">${a ? esc(a) : 'Not attempted'}</b> · Correct: <b>${q.a}</b></p>`
+      ? `<p>Your answer: <b style="color:var(--${a == null || a === '' ? 'mut' : ok ? 'ok' : 'bad'})">${a ? esc(a) : 'Not attempted'}</b> · Correct: <b>${esc(q.a)}</b></p>`
       : `<input class="tita" inputmode="numeric" aria-label="Type your answer" value="${esc(a ?? '')}" oninput="st.ans[${k}]=this.value;nav()">`;
   } else {
     body = q.o.map((o, j) => {
@@ -258,14 +309,14 @@ function qHtml(q, k, review) {
       return `<button class="${c}" ${review ? 'disabled' : `onclick="pick(${k},${j})"`}>${'ABCD'[j]}. ${esc(o)}</button>`;
     }).join('');
   }
-  return `<div class="card"><div class="tag">Q${k + 1} · ${q.type === 'tita' ? 'TITA (no negative)' : 'MCQ (+3 / −1)'}</div>
+  return `<div class="card"><div class="tag">Q${k + 1} · ${q.type === 'tita' ? 'TITA (no negative)' : 'MCQ (+3 / −1)'} · ${LEVELS[q.d]}</div>
     ${q.ctx ? `<div class="ctx">${esc(q.ctx)}</div>` : ''}<p><b>${esc(q.q)}</b></p>${body}
     ${review ? `<div class="exp">${esc(q.e)}</div>` : ''}</div>`;
 }
 
 function draw() {
-  const qs = BANK[st.s];
-  app.innerHTML = `<div class="bar"><b>${st.s}</b><span>Time left: <span class="timer" id="t"></span></span>
+  const qs = st.qs;
+  app.innerHTML = `<div class="bar"><b>${st.s} · ${LEVELS[st.lvl]}</b><span>Time left: <span class="timer" id="t"></span></span>
     <button class="pri" onclick="this.dataset.c?submit():(this.dataset.c=1,this.textContent='Tap again to submit')">Submit</button></div>
     <div class="nav" id="nav"></div>${qHtml(qs[st.i], st.i, false)}
     <div style="display:flex;justify-content:space-between">
@@ -276,36 +327,37 @@ function draw() {
 }
 function nav() {
   const n = document.getElementById('nav'); if (!n) return;
-  n.innerHTML = BANK[st.s].map((_, k) => `<button class="${st.ans[k] != null && st.ans[k] !== '' ? 'ans' : ''}" ${k === st.i ? 'aria-current="true" style="outline:2px solid var(--acc)"' : ''} onclick="st.i=${k};draw()">${k + 1}</button>`).join('');
+  n.innerHTML = st.qs.map((_, k) => `<button class="${st.ans[k] != null && st.ans[k] !== '' ? 'ans' : ''}" ${k === st.i ? 'aria-current="true" style="outline:2px solid var(--acc)"' : ''} onclick="st.i=${k};draw()">${k + 1}</button>`).join('');
 }
 function pick(k, j) { st.ans[k] = st.ans[k] === j ? undefined : j; draw(); }
 function clearAns() { delete st.ans[st.i]; draw(); }
 function go(d) { st.i += d; draw(); scrollTo(0, 0); }
 
-function grade(s, ans) {
+function grade(qs, ans) {
   let sc = 0, c = 0, at = 0;
-  BANK[s].forEach((q, k) => {
+  qs.forEach((q, k) => {
     const a = ans[k]; if (a == null || a === '') return; at++;
     const ok = q.type === 'tita' ? norm(a) === q.a : a === q.a;
     if (ok) { sc += 3; c++; } else if (q.type !== 'tita') sc -= 1;
   });
-  return { sc, c, at, max: BANK[s].length * 3 };
+  return { sc, c, at, max: qs.length * 3 };
 }
 
 function submit() {
   if (!st || st.done) return;
   st.done = true; clearInterval(tick);
-  const r = grade(st.s, st.ans);
-  const h = load(); h.push({ d: new Date().toLocaleDateString('en-IN'), s: st.s, ...r }); save(h);
-  app.innerHTML = `<div class="card"><div class="tag">${st.s} result</div><div class="score">${r.sc} / ${r.max}</div>
-    <p>${r.c} correct of ${r.at} attempted · accuracy ${r.at ? Math.round(100 * r.c / r.at) : 0}% · ${BANK[st.s].length - r.at} left blank</p>
-    <button class="pri" onclick="home()">Back to sections</button> <button onclick="start('${st.s}')">Retry</button></div>
-    <h3>Review with solutions</h3>${BANK[st.s].map((q, k) => qHtml(q, k, true)).join('')}`;
+  const r = grade(st.qs, st.ans);
+  const h = load(); h.push({ d: new Date().toLocaleDateString('en-IN'), s: st.s, l: st.lvl, ...r }); save(h);
+  app.innerHTML = `<div class="card"><div class="tag">${st.s} · ${LEVELS[st.lvl]} · result</div><div class="score">${r.sc} / ${r.max}</div>
+    <p>${r.c} correct of ${r.at} attempted · accuracy ${r.at ? Math.round(100 * r.c / r.at) : 0}% · ${st.qs.length - r.at} left blank</p>
+    <button class="pri" onclick="start('${st.s}')">New paper</button> <button onclick="start(st.s, st.qs)">Retry this paper</button> <button onclick="home()">Back to sections</button></div>
+    <h3>Review with solutions</h3>${st.qs.map((q, k) => qHtml(q, k, true)).join('')}`;
   scrollTo(0, 0);
 }
 
-// self-check: every answer key is valid
+// self-check: every answer key is valid and every section can fill a full paper
 for (const s in BANK) BANK[s].forEach((q, k) => console.assert(q.type === 'tita' ? typeof q.a === 'string' : q.a >= 0 && q.a < q.o.length, s, k));
+for (const s in SHAPE) console.assert(paper(s, 'all').length === SHAPE[s].grp + SHAPE[s].one, 'short paper', s);
 home();
 </script>
 </body>
