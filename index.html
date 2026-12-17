@@ -273,6 +273,9 @@ function home() {
     <p class="sub" style="margin:0 0 10px">Bank: ${BANK[s].length} · Easy ${count(s, 'e')} · Medium ${count(s, 'm')} · Hard ${count(s, 'h')}</p>
     <button class="pri" onclick="start('${s}')">Start ${s}</button></div>`).join('')}
   </div>
+  <div class="card"><div class="tag">One question at a time · no time limit</div><h2 style="margin:4px 0 4px">QA quick drill</h2>
+    <p class="sub" style="margin:0 0 10px">Solve on the spot: the answer and working show as soon as you answer. Uses the level above.</p>
+    <button class="pri" onclick="drill()">Start drill</button></div>
   <div class="card"><h3 style="margin-top:0">Your attempts</h3>${h.length ? `<table><tr><th>Date</th><th>Section</th><th>Level</th><th>Score</th><th>Correct / Attempted</th></tr>${
     h.slice().reverse().map(r => `<tr><td>${esc(r.d)}</td><td>${esc(r.s)}</td><td>${esc(LEVELS[r.l] || 'All levels')}</td><td>${r.sc} / ${r.max}</td><td>${r.c} / ${r.at}</td></tr>`).join('')}</table>` : '<p class="sub">No attempts yet.</p>'}</div>
   <p class="sub">All questions are original practice items written in the CAT pattern, not copies of any coaching institute's or IIM's papers.</p>`;
@@ -285,6 +288,34 @@ function start(s, same) {
   clearInterval(tick);
   tick = setInterval(() => { if (left() <= 0) submit(); else drawTimer(); }, 1000);
   draw(); scrollTo(0, 0);
+}
+// ---------- QA quick drill: next question = chosen level, least recently seen ----------
+function drill() {
+  const lvl = getLvl(), q = paper('QA', lvl)[0];
+  const seen = getSeen(); seen[q.id] = Date.now(); try { localStorage.setItem('catSeen', JSON.stringify(seen)); } catch {}
+  st = { ...(st && st.drill ? st : { n: 0, c: 0, streak: 0, best: 0 }), drill: true, s: 'QA', lvl, qs: [q], i: 0, ans: {}, checked: false, t0: Date.now() };
+  clearInterval(tick);
+  tick = setInterval(() => { const t = document.getElementById('t'); if (t && !st.checked) t.textContent = Math.floor((Date.now() - st.t0) / 1000) + 's'; }, 1000);
+  draw(); scrollTo(0, 0);
+}
+function check() {
+  const q = st.qs[0], a = st.ans[0];
+  if (st.checked || a == null || a === '') return;
+  const ok = q.type === 'tita' ? norm(a) === q.a : a === q.a;
+  Object.assign(st, { checked: true, secs: Math.floor((Date.now() - st.t0) / 1000), ok, n: st.n + 1, c: st.c + ok, streak: ok ? st.streak + 1 : 0 });
+  st.best = Math.max(st.best, st.streak);
+  draw();
+}
+function drawDrill() {
+  const q = st.qs[0];
+  app.innerHTML = `<div class="bar"><b>QA drill · ${LEVELS[st.lvl]}</b><span>${st.c} / ${st.n} correct · streak ${st.streak}</span>
+    <span class="timer" id="t">${st.checked ? st.secs + 's' : '0s'}</span><button onclick="home()">End</button></div>
+    ${st.checked ? `<p style="font-weight:600;color:var(--${st.ok ? 'ok' : 'bad'})">${st.ok ? 'Correct' : 'Not quite'} · ${st.secs}s</p>` : ''}
+    ${qHtml(q, 0, st.checked)}
+    ${st.checked ? `<button class="pri" onclick="drill()">Next question →</button>`
+      : q.type === 'tita' ? `<button class="pri" onclick="check()">Check answer</button>` : ''}
+    <p class="sub">Best streak this session: ${st.best}</p>`;
+  if (!st.checked && q.type === 'tita') { const i = app.querySelector('input'); i.focus(); i.onkeydown = e => { if (e.key === 'Enter') check(); }; }
 }
 const left = () => Math.max(0, st.end - Date.now());
 function drawTimer() {
@@ -315,6 +346,7 @@ function qHtml(q, k, review) {
 }
 
 function draw() {
+  if (st.drill) return drawDrill();
   const qs = st.qs;
   app.innerHTML = `<div class="bar"><b>${st.s} · ${LEVELS[st.lvl]}</b><span>Time left: <span class="timer" id="t"></span></span>
     <button class="pri" onclick="this.dataset.c?submit():(this.dataset.c=1,this.textContent='Tap again to submit')">Submit</button></div>
@@ -329,7 +361,7 @@ function nav() {
   const n = document.getElementById('nav'); if (!n) return;
   n.innerHTML = st.qs.map((_, k) => `<button class="${st.ans[k] != null && st.ans[k] !== '' ? 'ans' : ''}" ${k === st.i ? 'aria-current="true" style="outline:2px solid var(--acc)"' : ''} onclick="st.i=${k};draw()">${k + 1}</button>`).join('');
 }
-function pick(k, j) { st.ans[k] = st.ans[k] === j ? undefined : j; draw(); }
+function pick(k, j) { if (st.drill) { st.ans[0] = j; return check(); } st.ans[k] = st.ans[k] === j ? undefined : j; draw(); }
 function clearAns() { delete st.ans[st.i]; draw(); }
 function go(d) { st.i += d; draw(); scrollTo(0, 0); }
 
